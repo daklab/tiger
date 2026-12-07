@@ -1,0 +1,58 @@
+name: Deploy TIGER web app to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ['web/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Cache packed reference transcripts
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: web/reference
+          key: reference-v47-${{ hashFiles('web/build_reference.py') }}
+
+      - name: Pack GENCODE v47 reference transcripts
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p gencode
+          for f in gencode_v47_basic_protein_coding_transcripts.fa.gz gencode_v47_basic_lncRNA_transcripts.fa.gz; do
+            curl -fsSL -o gencode/$f https://huggingface.co/spaces/davidaknowles/tiger/resolve/main/transcripts/$f
+          done
+          python web/build_reference.py --input_dir gencode --output_dir web/reference
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
