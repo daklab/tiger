@@ -62,7 +62,7 @@
   <p>This tool accompanies our study from the labs of <a href="https://daklab.github.io/">David Knowles</a> and <a href="http://sanjanalab.org/">Neville Sanjana</a>. TIGER's on- and off-target predictions let users 1) design highly effective gRNAs and 2) modulate transcript expression by engineered gRNA-target mismatches. If you use TIGER, please consider citing:</p>
   <blockquote><a href="https://doi.org/10.1038/s41587-023-01830-8">Prediction of on-target and off-target activity of CRISPR–Cas13d guide RNAs using deep learning</a>. Wessels, H.-H.*, Stirn, A.*, Méndez-Mancilla, A., Kim, E. J., Hart, S. K., Knowles, D. A.#, &amp; Sanjana, N. E.# <em>Nature Biotechnology</em> (2023).</blockquote>
 
-  <details>
+  <details open>
     <summary>About this tool</summary>
     <p>This version of TIGER predicts from target and guide sequence alone (see Figure 3c of the paper). Predictions are mapped to the unit interval: a <code>Guide Score</code> near 1 means high gRNA activity (desirable for on-target guides), and near 0 means minimal activity (desirable for predicted off-targets). The map is monotonic, so it preserves Spearman, AUROC and AUPRC.</p>
     <p>Run modes: 1) all on-target gRNAs per transcript; 2) the top 10 on-target gRNAs per transcript, optionally with off-target search; 3) the top 10 gRNAs per transcript and their titration candidates (all single mismatches), where a higher score means greater knockdown.</p>
