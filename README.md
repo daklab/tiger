@@ -28,6 +28,7 @@ git clone --recursive https://github.com/daklab/tiger.git
 ## Generating Predictions
 
 [Our online TIGER tool](https://huggingface.co/spaces/Knowles-Lab/tiger) is the simplest way to generate predictions.
+The same model also runs entirely in the browser at [daklab.org/tiger](https://daklab.org/tiger/) (WebGPU, with a WebAssembly fallback), including the off-target search; see `web/README.md`.
 There, one can enter a single transcript manually or upload a fasta file with multiple transcripts and select one of three modes:
 1) Score all possible gRNAs per transcript.
 2) Identify and score the top ten guides per transcript. This mode supports off-target checking for up to three nucleotide substitutions against all gencode (v19) coding and lncRNA transcripts.

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TIGER gRNA Design</title>
+<meta name="description" content="TIGER: on- and off-target activity prediction for CRISPR-Cas13d guide RNAs, running in your browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐯</text></svg>">
+<style>
+  :root {
+    --bg: #fbfaf8; --fg: #1d1d1f; --muted: #5f6368; --border: #d9d6d0; --panel: #ffffff;
+    --accent: #c2410c; --accent-fg: #ffffff; --error-bg: #fdecea; --error-fg: #8a1c12; --stripe: #f4f2ee;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #161618; --fg: #ececec; --muted: #a0a0a6; --border: #3a3a3f; --panel: #1f1f22;
+      --accent: #fb923c; --accent-fg: #1d1d1f; --error-bg: #3b1a17; --error-fg: #f6b8b0; --stripe: #242428;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #161618; --fg: #ececec; --muted: #a0a0a6; --border: #3a3a3f; --panel: #1f1f22;
+    --accent: #fb923c; --accent-fg: #1d1d1f; --error-bg: #3b1a17; --error-fg: #f6b8b0; --stripe: #242428;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 920px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 1.7rem; margin: 0 0 4px; }
+  h2 { font-size: 1.2rem; margin: 28px 0 8px; }
+  h3 { font-size: 1.05rem; margin: 0 0 8px; }
+  a { color: var(--accent); }
+  blockquote { margin: 12px 0; padding: 4px 12px; border-left: 3px solid var(--border); color: var(--muted); }
+  details { margin: 12px 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  .lead { color: var(--muted); margin-top: 0; }
+  form { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin-top: 24px; }
+  fieldset { border: 0; padding: 0; margin: 0 0 16px; }
+  legend { font-weight: 600; margin-bottom: 6px; }
+  label { display: block; margin: 4px 0; }
+  textarea { width: 100%; min-height: 110px; font: 13px/1.4 ui-monospace, Menlo, monospace; background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 6px; padding: 8px; }
+  input[type=file] { color: var(--fg); }
+  button, .button { display: inline-block; background: var(--accent); color: var(--accent-fg); border: 0; border-radius: 6px; padding: 8px 16px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+  button:disabled { opacity: .5; cursor: default; }
+  .button { padding: 4px 12px; font-size: .9rem; margin-bottom: 8px; }
+  .note { color: var(--muted); font-size: .9rem; }
+  #progress { margin-top: 16px; }
+  #progress progress { width: 100%; accent-color: var(--accent); }
+  #error { background: var(--error-bg); color: var(--error-fg); padding: 10px 14px; border-radius: 6px; margin-top: 16px; }
+  .result { margin-top: 28px; }
+  .table-wrap { overflow: auto; max-height: 480px; border: 1px solid var(--border); border-radius: 6px; }
+  table { border-collapse: collapse; width: 100%; font-size: .85rem; }
+  th, td { padding: 4px 10px; text-align: left; white-space: nowrap; }
+  th { position: sticky; top: 0; background: var(--panel); border-bottom: 1px solid var(--border); }
+  tbody tr:nth-child(even) { background: var(--stripe); }
+  td { font-family: ui-monospace, Menlo, monospace; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🐯 TIGER</h1>
+  <p class="lead">Targeted Inhibition of Gene Expression via gRNA design: on- and off-target activity prediction for CRISPR-Cas13d guide RNAs. Everything runs in your browser; sequences are never uploaded.</p>
+
+  <p>This tool accompanies our study from the labs of <a href="https://daklab.github.io/">David Knowles</a> and <a href="http://sanjanalab.org/">Neville Sanjana</a>. TIGER's on- and off-target predictions let users 1) design highly effective gRNAs and 2) modulate transcript expression by engineered gRNA-target mismatches. If you use TIGER, please consider citing:</p>
+  <blockquote><a href="https://doi.org/10.1038/s41587-023-01830-8">Prediction of on-target and off-target activity of CRISPR–Cas13d guide RNAs using deep learning</a>. Wessels, H.-H.*, Stirn, A.*, Méndez-Mancilla, A., Kim, E. J., Hart, S. K., Knowles, D. A.#, &amp; Sanjana, N. E.# <em>Nature Biotechnology</em> (2023).</blockquote>
+
+  <details>
+    <summary>About this tool</summary>
+    <p>This version of TIGER predicts from target and guide sequence alone (see Figure 3c of the paper). Predictions are mapped to the unit interval: a <code>Guide Score</code> near 1 means high gRNA activity (desirable for on-target guides), and near 0 means minimal activity (desirable for predicted off-targets). The map is monotonic, so it preserves Spearman, AUROC and AUPRC.</p>
+    <p>Run modes: 1) all on-target gRNAs per transcript; 2) the top 10 on-target gRNAs per transcript, optionally with off-target search; 3) the top 10 gRNAs per transcript and their titration candidates (all single mismatches), where a higher score means greater knockdown.</p>
+    <p>Off-target search covers GENCODE v47 basic protein-coding and lncRNA transcripts (up to 3 substitutions) and reports on-target transcripts too, e.g. the list for a <em>COP1</em> guide includes all <em>COP1</em> isoforms. For off-targets, a higher score means a <em>more</em> likely off-target effect. The first search downloads about 43&nbsp;MB of reference sequence.</p>
+    <p>Version 2.0 of the model, identical to the <a href="https://huggingface.co/spaces/davidaknowles/tiger">Hugging Face app</a>. Training code: <a href="https://github.com/daklab/tiger">github.com/daklab/tiger</a> (<code>tiger_trainer.py</code>). Questions and bugs: <a href="https://github.com/daklab/tiger/issues">GitHub issues</a>.</p>
+  </details>
+
+  <form id="run-form">
+    <fieldset>
+      <legend>What do you want to predict?</legend>
+      <label><input type="radio" name="mode" value="all" checked> All on-target guides per transcript</label>
+      <label><input type="radio" name="mode" value="top_guides"> Top 10 guides per transcript</label>
+      <label><input type="radio" name="mode" value="titration"> Top 10 guides per transcript &amp; their titration candidates</label>
+      <label><input type="checkbox" name="check_off_targets"> Find off-target effects (top 10 guides mode only)</label>
+    </fieldset>
+    <fieldset>
+      <legend>How would you like to provide transcript(s)?</legend>
+      <label><input type="radio" name="entry_method" value="manual" checked> Manual entry of a single transcript</label>
+      <label><input type="radio" name="entry_method" value="fasta"> FASTA file (one or more transcripts with unique IDs)</label>
+    </fieldset>
+    <fieldset id="manual-entry">
+      <label for="manual_entry">Target transcript (upper or lower case, DNA or RNA):</label>
+      <textarea id="manual_entry" name="manual_entry" spellcheck="false" placeholder="ATGCAGGACGCGGAGAACGTGGCGGTGCCCGAGGCGGCCGAGGAGCGCGC"></textarea>
+    </fieldset>
+    <fieldset id="fasta-entry" hidden>
+      <label for="fasta_entry">FASTA file:</label>
+      <input type="file" id="fasta_entry" name="fasta_entry" accept=".fa,.fasta,.fna,.txt">
+    </fieldset>
+    <button id="run" type="submit">Get predictions</button>
+    <span class="note">Backend: <span id="backend">loading…</span></span>
+    <div id="progress" hidden><div id="progress-text"></div><progress id="progress-bar" max="1" value="0"></progress></div>
+    <div id="error" role="alert" hidden></div>
+  </form>
+
+  <div id="results"></div>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
